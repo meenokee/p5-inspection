@@ -37,9 +37,21 @@ async function redis(...cmd) {
     fail('저장소가 연결되지 않았습니다. Cloudflare의 Settings > Variables and Secrets에 UPSTASH_REDIS_REST_URL과 UPSTASH_REDIS_REST_TOKEN을 넣고 Deploy하세요. ' +
       '(서버가 찾은 저장소 관련 환경 변수: ' + (seen.length ? seen.join(', ') : '없음') + ')', 500);
   }
-  const r = await fetch(c.url, { method: 'POST', headers: { Authorization: 'Bearer ' + c.token, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
-  const j = await r.json();
-  if (j.error) throw new Error('Redis: ' + j.error);
+  let r, j;
+  try {
+    r = await fetch(c.url.trim().replace(/\/+$/, ''), { method: 'POST', headers: { Authorization: 'Bearer ' + c.token.trim(), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  } catch (e) {
+    fail('저장소 주소에 연결할 수 없습니다. UPSTASH_REDIS_REST_URL 값(https://…upstash.io)을 확인하세요.', 500);
+  }
+  try { j = await r.json(); } catch (e) {
+    fail(`저장소 응답을 읽을 수 없습니다 (HTTP ${r.status}). UPSTASH_REDIS_REST_URL이 Upstash의 REST URL이 맞는지 확인하세요.`, 500);
+  }
+  if (j && j.error) {
+    const m = String(j.error);
+    if (r.status === 401 || /WRONGPASS|auth|token/i.test(m)) fail('저장소 토큰이 맞지 않습니다. UPSTASH_REDIS_REST_TOKEN 값을 다시 복사해 넣으세요. (' + m.slice(0, 80) + ')', 500);
+    if (/NOPERM|read ?only/i.test(m)) fail('읽기 전용(Read Only) 토큰이 들어가 있습니다. Upstash의 일반(Standard) 토큰으로 바꿔 넣으세요.', 500);
+    throw new Error('Redis: ' + m);
+  }
   return j.result;
 }
 const getJSON = async k => { const v = await redis('GET', k); return v ? JSON.parse(v) : null; };
@@ -147,6 +159,20 @@ const CONSULT = '__consult__';
 async function adminList() {
   const ids = (await redis('SMEMBERS', 'users')) || [];
   return (await mgetJSON(ids.map(i => 'user:' + i))).filter(x => x.role === 'admin').map(x => ({ id: x.id, name: nameOf(x) })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+}
+
+// 담당자별 목록(asg:<아이디>)이 생기기 전에 지정된 신청을 한 번만 채워 넣습니다
+async function backfillAssignIndex() {
+  if (await redis('GET', 'asgidx')) return;
+  let cursor = '0', n = 0;
+  do {
+    const [next, keys] = await redis('SCAN', cursor, 'MATCH', 'req:*', 'COUNT', 1000);
+    cursor = String(next);
+    for (const r of await mgetJSON(keys || [])) {
+      if (r.assignee && r.assignee.type === 'admin') await redis('SADD', 'asg:' + r.assignee.id, r.id);
+    }
+  } while (cursor !== '0' && ++n < 20);
+  await redis('SET', 'asgidx', '1');
 }
 
 /* ---------- API ---------- */
@@ -307,10 +333,23 @@ const PRIVATE = {
     }
     const before = o.assignee ? o.assignee.name : '미지정', after = a ? a.name : '미지정';
     if (before === after && (o.assignee && o.assignee.id) === (a && a.id)) return pub(o, u);
+    const oldId = o.assignee && o.assignee.type === 'admin' ? o.assignee.id : '';
     o.assignee = a; o.updatedAt = now();
     addHist(o, label(u), `검사 담당자 ${before} → ${after}`);
     await putJSON('req:' + o.id, o);
+    if (oldId && oldId !== (a && a.id)) await redis('SREM', 'asg:' + oldId, o.id);
+    if (a && a.type === 'admin') await redis('SADD', 'asg:' + a.id, o.id);
     return pub(o, u);
+  },
+
+  // [내 검사] 탭: 내가 검사담당자로 지정된 신청 (지난 신청 포함, 최근 500건)
+  async myAssigned(u) {
+    needAdmin(u);
+    await backfillAssignIndex();
+    const ids = (await redis('SMEMBERS', 'asg:' + u.id)) || [];
+    return (await mgetJSON(ids.slice(0, 500).map(i => 'req:' + i)))
+      .filter(r => r.assignee && r.assignee.type === 'admin' && r.assignee.id === u.id)
+      .map(r => pub(r, u));
   },
 
   async saveProfile(u, p) {
@@ -396,7 +435,7 @@ async function handleApi(request) {
   } catch (e) {
     if (e instanceof UserError) return json({ error: e.message }, e.code);
     console.error(e);
-    return json({ error: '서버 오류가 발생했습니다. 잠시 후 다시 시도하세요.' }, 500);
+    return json({ error: '서버 오류가 발생했습니다. 잠시 후 다시 시도하세요. (원인: ' + String(e && e.message || e).slice(0, 160) + ')' }, 500);
   }
 }
 
