@@ -178,7 +178,7 @@ async function backfillAssignIndex() {
 /* ---------- API ---------- */
 const PUBLIC = {
   async status() {
-    return { setup: Number(await redis('SCARD', 'users')) === 0, site: await siteName() };
+    return { setup: Number(await redis('SCARD', 'users')) === 0, site: '' };
   },
 
   async login(id, pw) {
@@ -198,12 +198,12 @@ const PUBLIC = {
     if (u.alg !== 's256') { Object.assign(u, await newPw(pw)); await putJSON('user:' + u.id, u); }
     const token = randHex(24);
     await redis('SET', 'sess:' + token, u.id + '|' + (u.gen || 0), 'EX', SESSION_DAYS * 86400);
-    return { token, me: profile(u), site: await siteName() };
+    return { token, me: profile(u), site: '' };
   }
 };
 
 const PRIVATE = {
-  async me(u) { return { me: profile(u), site: await siteName() }; },
+  async me(u) { return { me: profile(u), site: '' }; },
 
   async logout(u, _a, token) { await redis('DEL', 'sess:' + token); return true; },
 
@@ -211,7 +211,7 @@ const PRIVATE = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) fail('날짜 형식이 올바르지 않습니다.');
     const ids = (await redis('SMEMBERS', 'date:' + date)) || [];
     const rows = (await mgetJSON(ids.map(i => 'req:' + i))).filter(r => r.date === date).map(r => pub(r, u));
-    const out = { rows, site: await siteName(), admins: [], pendingCount: 0, noticeCount: ((await getJSON('notes:' + u.id)) || []).filter(n => !n.read).length };
+    const out = { rows, site: '', admins: [], pendingCount: 0, noticeCount: ((await getJSON('notes:' + u.id)) || []).filter(n => !n.read).length };
     if (u.role === 'admin') { out.admins = await adminList(); out.pendingCount = (await PRIVATE.pendingList(u)).length; }
     return out;
   },
@@ -372,7 +372,7 @@ const PRIVATE = {
     const ids = (await redis('SMEMBERS', 'users')) || [];
     const users = (await mgetJSON(ids.map(i => 'user:' + i))).map(x => ({ id: x.id, name: nameOf(x), role: x.role, pw: x.pwView || '', createdAt: x.createdAt || '' }))
       .sort((a, b) => (a.role === b.role ? a.id.localeCompare(b.id) : a.role === 'admin' ? -1 : 1));
-    return { site: await siteName(), users };
+    return { site: '', users };
   },
 
   async saveSite(u, site) {
