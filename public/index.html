@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f5fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="입고검사">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>삼성물산 P5 FAB1 자재 입고검사</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f1f4f9;--card:#fff;--ink:#16202e;--mut:#5f6b7a;--line:#dbe2ec;--hv:#1f5fd6;--hvd:#1a4fb4;--ok:#1d7a4b;--bad:#bf3226;--soft:#e8f0ff;--alertbg:#fdecea;--ink2:#0d1b33}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#19202b;--ink:#e8edf4;--mut:#97a3b3;--line:#2c3644;--hvd:#7aa8ff;--ok:#4cc38a;--bad:#ff6f61;--soft:#16243d;--alertbg:#3a1714}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:500}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hv);outline-offset:2px}
+.pri{background:var(--hv);border-color:var(--hv);color:#fff;font-weight:700}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+.note{font-size:13px;color:var(--mut)}
+.top{background:var(--hv);color:#fff;padding:10px 0 18px;position:relative;text-align:center}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:repeating-linear-gradient(-45deg,var(--ink2) 0 14px,#5b8def 14px 28px)}
+.acct{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:32px}
+.acct span{font-size:13px;font-weight:500;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct button{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px;background:#fff;color:var(--ink2);border:0;font-weight:700;flex:none}
+.top h1{font-size:clamp(22px,calc(5.6vw + 3px),43px);margin:8px auto 0;text-wrap:balance;letter-spacing:-.01em}
+.dnav{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
+.dnav[hidden]{display:none}
+.dnav button{background:var(--ink2);color:#fff;border:0;width:clamp(34px,9vw,42px);min-height:clamp(34px,9vw,40px);padding:0;font-size:18px}
+.dnav .dp{min-height:clamp(34px,9vw,40px);font-size:clamp(14px,3.9vw,17px);padding:0 12px}
+.dp{position:relative;display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:2px solid var(--ink2);background:#fff;color:var(--ink2);padding:0 14px;font-weight:700;white-space:nowrap}
+.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0;min-height:0}
+.fdp{border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;min-height:46px;width:100%}
+.tabs{display:flex;gap:6px;margin:30px 0 16px;overflow-x:auto;padding-top:6px}
+.tabs button{flex:none;border-radius:999px;background:transparent}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button{position:relative}
+.tabs .cnt{position:absolute;top:-5px;right:-2px;display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;padding:0 5px;box-shadow:0 0 0 2px var(--bg)}
+.tabs .cnt[hidden]{display:none}
+.chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.chead .asg,.chead .asgSel{margin-top:0}
+.cbody{display:flex;align-items:center;gap:10px}.cbody>div{flex:1;min-width:0}
+.mc{flex:none;min-height:38px;font-size:13px;padding:0 12px;border-radius:9px;border-color:var(--hv);color:var(--hvd);background:var(--soft);font-weight:700}
+.ntc.unread{border-color:var(--hv);box-shadow:inset 4px 0 0 var(--hv)}
+.pw{font-family:ui-monospace,Menlo,monospace;background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:4px}
+.pend{margin-top:8px;color:var(--bad);font-size:12px;font-weight:700}
+.req .diff{margin:8px 0 0;padding-left:18px;font-size:14px}
+.req .ok{border-color:var(--ok);color:var(--ok)}
+.banner{background:var(--soft);border:1px solid var(--hv);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.banner:empty{display:none}
+.idle{margin:-4px 0 12px;font-size:13px;color:var(--mut);text-align:center}
+.idle[hidden]{display:none}
+.alert{background:var(--alertbg);border:1px solid var(--bad);color:var(--bad);border-radius:10px;padding:8px 12px;margin-bottom:14px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}
+.alert::before{content:"!";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px}
+.alert span{overflow:hidden;text-overflow:ellipsis}
+.asg{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--soft);color:var(--hvd);border-radius:8px;padding:4px 10px;font-size:14px;font-weight:700}
+.asgSel{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:500}
+.asgSel select{width:auto;min-height:38px;font-size:14px;padding:4px 8px;border-color:var(--hv)}
+.sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.sum .sb{display:flex;gap:6px;margin-left:auto}
+.sum .sb button{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.flag{background:var(--hv);color:#fff;border-color:var(--hv)}
+.muted{color:var(--mut)}
+.slot{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.slot .tm{font:700 26px/1 "IBM Plex Sans KR",sans-serif;white-space:nowrap;padding-top:6px}
+.slot .tm small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:6px}
+.slot.empty .tm{color:var(--mut)}
+.cards{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card.off{opacity:.55}
+.card.own{box-shadow:inset 4px 0 0 var(--hv)}
+.card h3{font-size:17px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.meta{font-size:14px;color:var(--mut);margin-top:4px}
+.meta b{color:var(--ink);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts button{min-height:40px;font-size:14px;padding:0 12px;border-radius:9px;background:var(--bg)}
+.acts .no{border-color:var(--bad);color:var(--bad)}
+.acts button.pri{background:var(--hv);border-color:var(--hv);color:#fff}
+details.hist{margin-top:8px;font-size:13px;color:var(--mut)}
+details.hist li{margin:2px 0}
+.emptyMsg{color:var(--mut);font-size:14px;padding-top:8px}
+form{display:grid;gap:14px;max-width:560px}
+label{display:grid;gap:5px;font-weight:500;font-size:15px}
+label .req{color:var(--hvd)}
+input,select,textarea{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warn{color:var(--bad);font-size:14px}
+input[readonly]{background:var(--bg);color:var(--mut)}.warn:empty{display:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;max-width:600px}
+.box h3{font-size:19px;margin-bottom:12px}
+.crow{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:center}
+.crow button{padding:0;color:var(--bad)}
+.ulist{display:grid;gap:8px;margin-top:12px}
+.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.urow button{min-height:38px;font-size:14px;color:var(--bad);border-color:var(--bad)}
+.urow select{width:auto;min-height:38px;font-size:14px;padding:4px 8px}
+.urow .r{display:flex;gap:6px;align-items:center;flex:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);border-radius:16px;padding:20px;width:min(420px,100%);display:grid;gap:12px}
+#login{max-width:420px;margin:40px auto}
+@media(max-width:600px){.tabs{gap:4px}.tabs button{flex:1 1 0;padding:0 2px;font-size:clamp(12.5px,3.6vw,14px);letter-spacing:-.02em;white-space:nowrap}.tabs.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.slot{grid-template-columns:1fr;gap:6px}.slot .tm{font-size:22px;padding:0}.slot .tm small{display:inline;margin-left:8px}.two{grid-template-columns:1fr}.crow{grid-template-columns:1fr 1fr 44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="acct"><span id="who"></span><button type="button" id="authBtn">로그인</button></div>
+  <h1>삼성물산 P5 FAB1 자재 입고검사</h1>
+  <div class="dnav" id="dnav" hidden>
+    <button id="prev" aria-label="이전 날">‹</button>
+    <span class="dp"><span id="dLbl"></span><input type="date" id="date" aria-label="검사일"></span>
+    <button id="next" aria-label="다음 날">›</button>
+  </div>
+</div></header>
+
+<section class="wrap" id="login" hidden>
+  <div class="box">
+    <h3>로그인</h3>
+    <form id="lf">
+      <label>아이디<input name="id" autocomplete="username" autocapitalize="none" required placeholder="업체명 아이디"></label>
+      <label>비밀번호<input name="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" required placeholder="숫자 4자리"></label>
+      <button class="pri">로그인</button>
+    </form>
+    <p class="note" id="setupHint" hidden style="margin:12px 0 0">처음 사용하는 경우 아이디 <b>admin</b>, 비밀번호 <b>1234</b>로 로그인하면 관리자 계정이 만들어집니다. 로그인 후 바로 비밀번호를 바꾸세요.</p>
+    <p class="note" style="margin:12px 0 0">계정이 없으면 현장 관리자에게 발급을 요청하세요.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="tt" aria-selected="true">검사내역</button>
+    <button role="tab" data-t="form" aria-selected="false">검사신청</button>
+    <button role="tab" data-t="mine" aria-selected="false">내 신청</button>
+    <button role="tab" data-t="req" aria-selected="false" id="reqTab" hidden>수정/취소<span class="cnt" id="reqCnt" hidden></span></button>
+    <button role="tab" data-t="acct" aria-selected="false" id="acctTab" hidden>계정 관리</button>
+    <button role="tab" data-t="set" aria-selected="false">설정</button>
+  </nav>
+  <div class="banner" id="banner" role="status"></div>
+  <div class="idle" id="idleNote" hidden>자동 새로고침 일시 중지 · 화면을 누르면 다시 시작합니다</div>
+</div>
+
+<main class="wrap" style="padding-bottom:60px">
+<section id="v-tt">
+  <div class="alert" role="note" id="alert"><span>입고담당자(물산) 사전 협의 후 검사내역 수정 및 취소 필수</span></div>
+  <div class="sum" id="sum"></div>
+  <div id="tt"><p class="emptyMsg">불러오는 중…</p></div>
+</section>
+
+<section id="v-form" hidden>
+  <h2 id="formTitle" style="font-size:24px;margin-bottom:14px">검사신청</h2>
+  <form id="f">
+    <label><span>업체명 <span class="note" id="compNote">(계정 아이디로 고정)</span></span><input name="company" readonly tabindex="-1"></label>
+    <div class="two">
+      <label><span>검사일 <span class="req">*</span></span><span class="dp fdp"><span id="fdLbl"></span><input type="date" name="date" required aria-label="검사일"></span></label>
+      <label><span>시간 <span class="req">*</span></span><select name="time" required></select></label>
+    </div>
+    <label><span>검사 항목 <span class="req">*</span></span><input name="item" required placeholder="예: 철근 SD400 D13 25톤"></label>
+    <label><span>검사 위치 <span class="req">*</span></span><input name="location" required placeholder="예: 1공구 야적장"></label>
+    <label><span>담당자 (이름 · 연락처) <span class="req">*</span></span><select name="contact" required></select></label>
+    <p class="note" id="noContact" hidden style="margin:-6px 0 0">등록된 담당자가 없습니다. <button type="button" id="goSet" style="min-height:32px;font-size:13px;padding:0 10px">설정에서 담당자 추가</button></p>
+    <label>비고<textarea name="note"></textarea></label>
+    <div class="warn" id="fWarn"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pri" type="submit" id="fSubmit">신청하기</button>
+      <button type="button" id="fCancel" hidden>수정 취소</button>
+    </div>
+  </form>
+</section>
+
+<section id="v-mine" hidden>
+  <h2 style="font-size:24px;margin-bottom:12px">내 신청</h2>
+  <div class="cards" id="mine"><p class="emptyMsg">불러오는 중…</p></div>
+  <details id="pastBox" style="margin-top:18px" hidden><summary style="cursor:pointer;font-weight:500">지난 신청 <span id="pastN"></span></summary><div class="cards" id="past" style="margin-top:10px"></div></details>
+</section>
+
+<section id="v-req" hidden>
+  <div id="apprBox" hidden>
+    <h2 style="font-size:22px;margin-bottom:6px">승인 요청</h2>
+    <p class="note" style="margin:0 0 12px">내가 검사 담당자인 신청과, 담당자가 지정되지 않은 신청의 요청이 보입니다.</p>
+    <div class="cards" id="reqList"><p class="emptyMsg">불러오는 중…</p></div>
+  </div>
+  <div id="ntcBox">
+    <h2 style="font-size:22px;margin:0 0 6px" id="ntcTitle">변경 알림</h2>
+    <p class="note" style="margin:0 0 12px">내 신청이 수정·취소되었거나, 내가 보낸 요청이 처리되면 여기에 표시됩니다.</p>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button id="ackAll" hidden style="min-height:32px;font-size:13px;padding:0 10px">모두 확인</button></div>
+    <div class="cards" id="ntcList"><p class="emptyMsg">불러오는 중…</p></div>
+    <details id="readBox" style="margin-top:16px" hidden><summary style="cursor:pointer;font-weight:500">확인한 알림 <span id="readN"></span></summary><div class="cards" id="readList" style="margin-top:10px"></div></details>
+  </div>
+</section>
+
+<section id="v-set" hidden>
+  <div class="box">
+    <h3>내 정보</h3>
+    <p class="note" style="margin:-6px 0 12px" id="meLine"></p>
+    <form id="pf">
+      <div style="display:grid;gap:8px">
+        <div style="font-weight:500;font-size:15px">담당자 (이름 / 연락처)</div>
+        <div id="contacts" style="display:grid;gap:8px"></div>
+        <button type="button" id="addC" style="justify-self:start">+ 담당자 추가</button>
+      </div>
+      <button class="pri">내 정보 저장</button>
+    </form>
+  </div>
+  <div class="box">
+    <h3>비밀번호 변경</h3>
+    <form id="pwf">
+      <label>현재 비밀번호<input type="password" name="old" inputmode="numeric" maxlength="4" autocomplete="current-password" required></label>
+      <label>새 비밀번호 (숫자 4자리)<input type="password" name="pw" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required></label>
+      <button>비밀번호 변경</button>
+    </form>
+  </div>
+  <button id="logout">로그아웃</button>
+</section>
+
+<section id="v-acct" hidden>
+  <div class="box">
+    <h3>계정 생성</h3>
+    <form id="uf">
+      <div class="two">
+        <label>아이디 (업체명)<input name="id" autocapitalize="none" required placeholder="예: A철강"></label>
+        <label>비밀번호<input name="pw" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="숫자 4자리"></label>
+      </div>
+      <label>권한<select name="role"><option value="user">사용자</option><option value="admin">관리자</option></select></label>
+      <p class="note" style="margin:-4px 0 0">아이디는 검사 신청의 업체명으로 그대로 쓰입니다. 만든 아이디와 비밀번호를 해당 업체에 전달하세요.</p>
+      <button class="pri">계정 생성</button>
+    </form>
+  </div>
+  <div class="box">
+    <h3>계정 목록</h3>
+    <p class="note" style="margin:-6px 0 0">아이디 / 비밀번호 순서로 표시됩니다. 권한은 관리자만 바꿀 수 있고, 내 계정의 권한과 삭제는 막혀 있습니다.</p>
+    <div class="ulist" id="ulist"></div>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="ov" id="ov2" hidden><div class="dlg" role="dialog" aria-modal="true">
+  <h3 style="font-size:19px">수정/취소</h3>
+  <p class="note" id="cD" style="margin:0"></p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pri" id="cEdit">수정</button><button id="cCancel" style="color:var(--bad);border-color:var(--bad)">취소</button></div>
+  <button id="cClose">닫기</button>
+</div></div>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true">
+  <h3 id="dT" style="font-size:19px"></h3>
+  <p class="note" id="dD" style="margin:0"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="dNo">닫기</button><button class="pri" id="dOk">확인</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const WD='일월화수목금토';
+const sd=s=>s?s.slice(2):'';
+const lbl=s=>`${sd(s)} (${WD[pd(s).getDay()]})`;
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const TIMES=Array.from({length:48},(_,i)=>`${pad(i>>1)}:${i&1?'30':'00'}`);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let noticeCount=0,notes=[],pendingCount=0,reqRows=[],admins=[],token=store.get('insp-token',''),me=null,site='',day=addDays(today(),1),rows=[],mineRows=[],editId=null,editRow=null,loaded=false,busy=false,showEmpty=false;
+const isAdmin=()=>me?.role==='admin';
+
+async function call(fn,...args){
+  let r;
+  try{r=await fetch('/api/rpc',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({fn,args})})}
+  catch(e){throw new Error('인터넷 연결을 확인하세요.')}
+  const j=await r.json().catch(()=>({error:'서버 응답이 올바르지 않습니다.'}));
+  if(r.status===401&&fn!=='login'){signOut(j.error);throw new Error(j.error)}
+  if(!r.ok||j.error)throw new Error(j.error||'요청 실패');
+  return j.result;
+}
+async function run(fn,...a){busy=true;try{const r=await call(fn,...a);banner('');return r}catch(e){banner(e.message);return null}finally{busy=false}}
+function banner(t){$('#banner').textContent=t||''}
+function confirmBox(title,desc){return new Promise(res=>{$('#dT').textContent=title;$('#dD').textContent=desc;$('#ov').hidden=false;$('#dOk').focus();const done=v=>{$('#ov').hidden=true;res(v)};$('#dOk').onclick=()=>done(true);$('#dNo').onclick=()=>done(false)})}
+
+/* ---------- 로그인 ---------- */
+function screen(){
+  const on=!!me;$('#login').hidden=on;$('#app').hidden=!on;$('#dnav').hidden=!on;
+  $('#who').textContent=me?me.company+(me.role==='admin'?' (관리자)':''):'';$('#authBtn').textContent=me?'로그아웃':'로그인';
+}
+function signOut(msg){token='';me=null;store.del('insp-token');screen();if(msg)setTimeout(()=>alertLogin(msg),0)}
+function alertLogin(msg){let p=$('#loginMsg');if(!p){p=document.createElement('p');p.id='loginMsg';p.className='warn';$('#lf').append(p)}p.textContent=msg}
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  try{const r=await call('login',f.id.value,f.pw.value);token=r.token;store.set('insp-token',token);me=r.me;site=r.site;f.reset();alertLogin('');start()}
+  catch(err){alertLogin(err.message)}
+});
+async function doLogout(){try{await call('logout')}catch(_){};signOut()}
+$('#logout').onclick=doLogout;
+$('#authBtn').onclick=()=>{if(me){confirmBox('로그아웃','로그아웃할까요?').then(ok=>{if(ok)doLogout()})}else{const i=$('#lf [name=id]');i.scrollIntoView({block:'center'});i.focus()}};
+
+/* ---------- 탭 ---------- */
+let tab='tt';
+function show(t){if(t!==tab)banner('');tab=t;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of['tt','form','mine','req','set','acct'])$('#v-'+s).hidden=s!==t;if(t==='req')loadReq();if(t==='form'&&!editId)resetForm();if(t==='mine')loadMine();if(t==='set')fillSet();if(t==='acct')loadAdmin()}
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>show(b.dataset.t);
+
+/* ---------- 날짜 ---------- */
+function setDay(d){day=d;$('#date').value=d;$('#dLbl').textContent=lbl(d);loaded=false;rows=[];render();load()}
+$('#date').onchange=e=>{if(e.target.value)setDay(e.target.value)};
+$('#prev').onclick=()=>setDay(addDays(day,-1));
+$('#next').onclick=()=>setDay(addDays(day,1));
+
+/* ---------- 불러오기 ---------- */
+async function load(){
+  if(!me)return;const d=day;
+  try{const r=await call('getDay',d);if(d!==day)return;rows=r.rows;site=r.site;admins=r.admins||[];pendingCount=r.pendingCount||0;noticeCount=r.noticeCount||0;if(tab==='req')loadReq();loaded=true;screen();render();check()}
+  catch(e){loaded=true;render();banner('불러오지 못했습니다: '+e.message)}
+}
+async function loadMine(){try{mineRows=await call('getMine');render()}catch(e){banner('내 신청을 불러오지 못했습니다: '+e.message)}}
+// 15분 동안 화면 조작이 없으면 자동 새로고침을 멈추고, 화면을 누르면 바로 새로고침하며 다시 시작합니다
+const IDLE_MS=15*60000;let lastActive=Date.now(),idle=false;
+function setIdle(v){idle=v;$('#idleNote').hidden=!v}
+function wake(){lastActive=Date.now();if(idle){setIdle(false);if(me){load();if(tab==='mine')loadMine();if(tab==='req')loadReq()}}}
+for(const ev of['pointerdown','keydown','touchstart'])document.addEventListener(ev,wake,{passive:true,capture:true});
+setInterval(()=>{
+  if(!me||document.visibilityState!=='visible')return;
+  if(Date.now()-lastActive>=IDLE_MS){if(!idle)setIdle(true);return}
+  if(!busy&&$('#ov').hidden){load();if(tab==='mine')loadMine()}
+},60000);
+document.addEventListener('visibilitychange',()=>{if(me&&document.visibilityState==='visible'&&!idle)load()});
+
+/* ---------- 카드 ---------- */
+const live=r=>r.status!=='취소';
+function assignBlock(r,off,inMine){
+  const a=r.assignee;
+  if(isAdmin()&&!off&&!inMine){
+    const cur=a?(a.type==='consult'?'__consult__':a.id):'';
+    const opts=[['','미지정'],...admins.map(x=>[x.id,x.name])];
+    if(a&&a.type==='consult')opts.push(['__consult__','담당자 협의']);
+    if(a&&a.type==='admin'&&!admins.some(x=>x.id===a.id))opts.splice(1,0,[a.id,a.name]);
+    return `<label class="asgSel">검사담당자<select data-asg="${E(r.id)}">${opts.map(([v,n])=>`<option value="${E(v)}" ${v===cur?'selected':''}>${E(n)}</option>`).join('')}</select></label>`;
+  }
+  return a?`<div class="asg">검사담당자 · ${E(a.name)}</div>`:'';
+}
+function card(r,showDate){
+  const off=!live(r);
+  const adminBtn=isAdmin()&&!off?`<button class="mc" data-a="menu" data-id="${E(r.id)}">수정/취소</button>`:'';
+  const acts=r.canEdit&&!off&&!isAdmin()&&showDate?`<div class="acts"><button data-a="edit" data-id="${E(r.id)}">수정</button><button class="no" data-a="cancel" data-id="${E(r.id)}">취소</button></div>`:'';
+  const h=(r.history||[]).slice().reverse();
+  return `<article class="card ${off?'off':''} ${r.mine?'own':''}">
+    <div class="chead"><h3>${showDate?`<span>${E(lbl(r.date))} ${E(r.time)}</span>·`:''}${E(r.company)}${off?'<span class="chip muted">취소됨</span>':''}${r.sameDay&&!off?'<span class="chip flag">당일 변경</span>':''}</h3>${assignBlock(r,off,showDate)}</div>
+    ${r.item?`<div class="meta">항목 <b>${E(r.item)}</b></div>`:''}
+    <div class="cbody"><div><div class="meta">위치 <b>${E(r.location)}</b></div><div class="meta">담당 <b>${E(r.contactName)}</b>${r.contactPhone?` · <span style="white-space:nowrap">${E(r.contactPhone)}</span>`:''}</div></div>${adminBtn}</div>
+    ${r.note?`<div class="meta">비고 ${E(r.note)}</div>`:''}
+    ${acts}
+    ${h.length?`<details class="hist"><summary>변경 이력 ${h.length}건</summary><ul>${h.map(x=>`<li>${E(sd(x.at))} · ${E(x.by)} · ${E(x.txt)}</li>`).join('')}</ul></details>`:''}
+    ${r.pending&&!off?`<div class="pend">승인 대기중 · ${r.pending.type==='cancel'?'취소':'수정'} 요청</div>`:''}
+  </article>`;
+}
+function render(){
+  screen();requestAnimationFrame(fitAlert);
+  if(!me)return;
+  $('#acctTab').hidden=!isAdmin();$('#reqTab').hidden=false;$('.tabs').classList.toggle('six',isAdmin());if(!isAdmin()&&tab==='acct')show('tt');
+  const cn=pendingCount+noticeCount;$('#reqCnt').hidden=!cn;$('#reqCnt').textContent=cn;
+  if(!loaded){$('#sum').innerHTML='';$('#tt').innerHTML='<p class="emptyMsg">불러오는 중…</p>'}
+  else{
+    const act=rows.filter(live);
+    $('#sum').innerHTML=`<strong style="font-size:18px">${E(lbl(day))} · ${act.length}건</strong>${rows.length>act.length?`<span class="chip muted">취소 ${rows.length-act.length}</span>`:''}
+      <span class="sb"><button id="empty">${showEmpty?'빈 시간 숨기기':'빈 시간 보기'}</button><button id="refresh">새로고침</button></span>`;
+    $('#refresh').onclick=()=>{banner('');load()};$('#empty').onclick=()=>{showEmpty=!showEmpty;render()};
+    const used=new Set(rows.map(r=>r.time));
+    const list=TIMES.filter(t=>showEmpty||used.has(t));
+    $('#tt').innerHTML=list.map(s=>{
+      const l=rows.filter(r=>r.time===s).sort((a,b)=>(live(b)-live(a))||String(a.createdAt).localeCompare(String(b.createdAt)));
+      const n=l.filter(live).length;
+      return `<div class="slot ${n?'':'empty'}"><div class="tm">${E(s)}<small>${n?n+'건':'신청 없음'}</small></div><div class="cards">${l.map(r=>card(r)).join('')}</div></div>`;
+    }).join('')+(rows.length?'':'<p class="emptyMsg">이 날짜에 들어온 신청이 아직 없습니다.</p>');
+  }
+  const t=today(),key=r=>r.date+r.time;
+  const up=mineRows.filter(r=>r.date>=t).sort((a,b)=>key(a).localeCompare(key(b)));
+  const past=mineRows.filter(r=>r.date<t).sort((a,b)=>key(b).localeCompare(key(a)));
+  $('#mine').innerHTML=up.length?up.map(r=>card(r,true)).join(''):'<p class="emptyMsg">예정된 신청이 없습니다.</p>';
+  $('#pastBox').hidden=!past.length;$('#pastN').textContent=past.length+'건';
+  $('#past').innerHTML=past.map(r=>card(r,true)).join('');
+}
+
+/* ---------- 카드 동작 ---------- */
+const NOTICE='담당자와 협의 후 수정 및 취소 바랍니다.';
+function noticeBox(msg){return new Promise(res=>{$('#dT').textContent='안내';$('#dD').textContent=msg||NOTICE;$('#dNo').hidden=true;$('#ov').hidden=false;$('#dOk').focus();$('#dOk').onclick=()=>{$('#ov').hidden=true;$('#dNo').hidden=false;res(true)}})}
+function choiceBox(desc){return new Promise(res=>{$('#cD').textContent=desc;$('#ov2').hidden=false;const done=v=>{$('#ov2').hidden=true;res(v)};$('#cEdit').onclick=()=>done('edit');$('#cCancel').onclick=()=>done('cancel');$('#cClose').onclick=()=>done(null)})}
+function swap(x){rows=rows.map(y=>y.id===x.id?x:y);mineRows=mineRows.map(y=>y.id===x.id?x:y);render()}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const r=[...rows,...mineRows].find(x=>x.id===b.dataset.id);if(!r)return;
+  if(b.dataset.a==='menu'){
+    const c=await choiceBox(`${r.company} · ${lbl(r.date)} ${r.time}`);
+    if(c==='edit')startEdit(r);
+    else if(c==='cancel'&&await confirmBox('취소',`${r.company} · ${lbl(r.date)} ${r.time} 신청을 취소할까요? 신청한 업체의 [수정/취소] 탭에 알림이 갑니다.`)){const x=await run('cancel',r.id);if(x)swap(x)}
+    return;
+  }
+  await noticeBox();
+  if(b.dataset.a==='edit'){startEdit(r);return}
+  if(b.dataset.a==='cancel'){
+    const x=await run('cancel',r.id);if(x)swap(x);
+  }
+});
+
+document.addEventListener('change',async e=>{
+  const sa=e.target.closest('select[data-asg]');if(!sa)return;
+  sa.disabled=true;const x=await run('assign',sa.dataset.asg,sa.value);
+  if(x){rows=rows.map(y=>y.id===x.id?x:y);mineRows=mineRows.map(y=>y.id===x.id?x:y)}
+  render();
+});
+function fitAlert(){const el=$('#alert'),sp=el&&el.firstElementChild;if(!sp||el.offsetParent===null)return;let fs=15;el.style.fontSize=fs+'px';while(sp.scrollWidth>sp.clientWidth&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
+window.addEventListener('resize',fitAlert);document.fonts?.ready.then(fitAlert);
+
+/* ---------- 수정/취소 승인 (관리자) ---------- */
+async function loadReq(){
+  if(!me)return;
+  try{
+    if(isAdmin()){reqRows=await call('pendingList');pendingCount=reqRows.length}
+    notes=await call('notices');noticeCount=notes.filter(n=>!n.read).length;
+    renderReq();render();
+  }catch(e){banner(e.message)}
+}
+const NT={edit:['수정됨','flag'],cancel:['취소됨','bad'],approved:['승인','ok'],rejected:['반려','bad']};
+function noteCard(n){
+  const [t,c]=NT[n.type]||['알림',''];
+  const title=n.type==='approved'||n.type==='rejected'?`${n.kind||''} 요청 ${t}`:`신청 ${t}`;
+  const who=n.type==='approved'||n.type==='rejected'?'처리자':'요청자';
+  return `<article class="card ntc ${n.read?'':'unread'}">
+    <h3>${E(n.company)}<span class="chip ${c==='flag'?'flag':''}" style="${c==='bad'?'color:var(--bad)':c==='ok'?'color:var(--ok)':''}">${E(title)}</span></h3>
+    <div class="meta">${E(lbl(n.date))} ${E(n.time)}${n.item?' · 항목 <b>'+E(n.item)+'</b>':''}</div>
+    <div class="meta">${who} <b>${E(n.by)}</b> · ${E(sd(n.at))}</div>
+    ${(n.diff||[]).length?`<ul class="diff">${n.diff.map(d=>`<li>${E(d)}</li>`).join('')}</ul>`:''}
+    ${n.read?'':`<div class="acts"><button class="pri" data-ack="${E(n.id)}">확인</button></div>`}
+  </article>`;
+}
+function renderReq(){
+  $('#apprBox').hidden=!isAdmin();
+  const un=notes.filter(n=>!n.read),rd=notes.filter(n=>n.read);
+  $('#ntcList').innerHTML=un.length?un.map(noteCard).join(''):'<p class="emptyMsg">새 알림이 없습니다.</p>';
+  $('#ackAll').hidden=un.length<2;
+  $('#readBox').hidden=!rd.length;$('#readN').textContent=rd.length+'건';$('#readList').innerHTML=rd.map(noteCard).join('');
+  if(!isAdmin())return;
+  $('#reqList').innerHTML=reqRows.length?reqRows.map(r=>{
+    const p=r.pending,c=p.type==='cancel';
+    return `<article class="card req">
+      <h3>${E(r.company)}<span class="chip ${c?'':'flag'}" style="${c?'color:var(--bad)':''}">${c?'취소 요청':'수정 요청'}</span></h3>
+      <div class="meta">${E(lbl(r.date))} ${E(r.time)} · 항목 <b>${E(r.item||'-')}</b> · 위치 ${E(r.location)}</div>
+      <div class="meta">검사 담당자 ${E(r.assignee?r.assignee.name:'미지정')} · 요청 ${E(sd(p.at))} · ${E(p.by)}</div>
+      ${c?'':`<ul class="diff">${(p.diff||[]).map(d=>`<li>${E(d)}</li>`).join('')}</ul>`}
+      <div class="acts"><button class="ok" data-dec="1" data-id="${E(r.id)}">승인</button><button class="no" data-dec="0" data-id="${E(r.id)}">반려</button></div>
+    </article>`}).join(''):'<p class="emptyMsg">처리할 요청이 없습니다.</p>';
+}
+async function ack(id){try{notes=await call('ackNotice',id);noticeCount=notes.filter(n=>!n.read).length;renderReq();render()}catch(e){banner(e.message)}}
+$('#ntcList').onclick=e=>{const b=e.target.closest('[data-ack]');if(b){b.disabled=true;ack(b.dataset.ack)}};
+$('#ackAll').onclick=()=>ack('all');
+$('#reqList').onclick=async e=>{
+  const b=e.target.closest('[data-dec]');if(!b)return;
+  const r=reqRows.find(x=>x.id===b.dataset.id);if(!r)return;
+  const ok=b.dataset.dec==='1',kind=r.pending.type==='cancel'?'취소':'수정';
+  if(!await confirmBox(`${kind} ${ok?'승인':'반려'}`,`${r.company} · ${lbl(r.date)} ${r.time} 신청의 ${kind} 요청을 ${ok?'승인':'반려'}할까요?`))return;
+  b.disabled=true;
+  const x=await run('decide',r.id,ok,'');
+  if(x){swap(x);load()}
+  loadReq();
+};
+
+/* ---------- 신청 양식 ---------- */
+const f=$('#f');
+f.time.innerHTML=TIMES.map(t=>`<option>${t}</option>`).join('');
+function setFormDate(d){f.date.value=d;$('#fdLbl').textContent=d?lbl(d):'날짜 선택'}
+f.date.addEventListener('change',()=>{setFormDate(f.date.value);check()});
+function fillContacts(cur){
+  const list=(me.contacts||[]).slice();
+  if(cur&&cur.name&&!list.some(c=>c.name===cur.name&&c.phone===cur.phone))list.unshift(cur);
+  f.contact.innerHTML=list.map((c,i)=>`<option value="${i}">${E(c.name)}${c.phone?' · '+E(c.phone):''}</option>`).join('');
+  f.contact._list=list;
+  if(cur){const i=list.findIndex(c=>c.name===cur.name&&c.phone===cur.phone);if(i>=0)f.contact.value=String(i)}
+  $('#noContact').hidden=list.length>0;
+}
+$('#goSet').onclick=()=>show('set');
+function compMode(){const a=isAdmin();f.company.readOnly=!a;f.company.required=a;f.company.tabIndex=a?0:-1;f.company.placeholder=a?'업체명 입력':'';$('#compNote').innerHTML=a?'<span class="req">*</span> (관리자는 직접 입력)':'(계정 아이디로 고정)'}
+function resetForm(){
+  editId=null;editRow=null;f.reset();
+  compMode();f.company.value=isAdmin()?'':me.company;setFormDate(day<today()?today():day);f.time.value='09:00';fillContacts();
+  $('#formTitle').textContent='검사신청';$('#fSubmit').textContent='신청하기';$('#fCancel').hidden=true;check();
+}
+function startEdit(r){
+  show('form');editId=r.id;editRow=r;
+  const v=(!isAdmin()&&r.pending&&r.pending.type==='edit'&&r.pending.v)||r;
+  compMode();f.company.value=r.company;setFormDate(v.date);f.time.value=v.time;f.item.value=v.item||'';f.location.value=v.location;f.note.value=v.note||'';
+  fillContacts({name:v.contactName,phone:v.contactPhone});
+  $('#formTitle').textContent='신청 수정';$('#fSubmit').textContent=isAdmin()?'수정 저장':'수정 요청';$('#fCancel').hidden=false;check();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#fCancel').onclick=()=>{resetForm();show('tt')};
+function check(){
+  const d=f.date.value,c=f.company.value.trim(),t=f.time.value,w=[];
+  if(d&&d<today()&&!editId)w.push('지난 날짜입니다.');
+  const same=(d===day?rows:[]).filter(r=>r.id!==editId&&live(r));
+  if(c&&same.some(r=>r.company===c&&r.time===t))w.push(`${c}의 ${t} 신청이 이 날짜에 이미 있습니다. 중복이 아닌지 확인하세요.`);
+  $('#fWarn').textContent=w.join(' ');
+}
+f.addEventListener('input',check);
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const c=(f.contact._list||[])[Number(f.contact.value)];
+  if(!c){banner('담당자를 선택하세요. 설정에서 먼저 등록할 수 있습니다.');return}
+  if(!f.date.value){banner('검사일을 선택하세요.');return}
+  const v={company:f.company.value.trim(),date:f.date.value,time:f.time.value,item:f.item.value.trim(),location:f.location.value.trim(),contactName:c.name,contactPhone:c.phone,note:f.note.value.trim()};
+  if(editRow&&!editRow.contactPhone&&c.name===editRow.contactName&&!c.phone)v.contactPhone='';
+  const btn=$('#fSubmit');btn.disabled=true;
+  const x=editId?await run('edit',editId,v):await run('submit',v);
+  btn.disabled=false;
+  if(x){resetForm();show('tt');if(x.date!==day)setDay(x.date);else load()}
+});
+
+/* ---------- 설정 ---------- */
+function contactRow(c={}){const d=document.createElement('div');d.className='crow';d.innerHTML=`<input placeholder="이름" value="${E(c.name)}" aria-label="담당자 이름"><input placeholder="연락처" inputmode="tel" value="${E(c.phone)}" aria-label="연락처"><button type="button" aria-label="삭제">✕</button>`;d.querySelector('button').onclick=()=>d.remove();return d}
+$('#addC').onclick=()=>$('#contacts').append(contactRow());
+function fillSet(){
+  $('#meLine').textContent=`아이디(업체명) ${me.company} · ${isAdmin()?'관리자':'사용자'}`;
+  const box=$('#contacts');box.innerHTML='';(me.contacts?.length?me.contacts:[{}]).forEach(c=>box.append(contactRow(c)));
+}
+$('#pf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const contacts=[...document.querySelectorAll('#contacts .crow')].map(r=>{const i=r.querySelectorAll('input');return{name:i[0].value.trim(),phone:i[1].value.trim()}}).filter(c=>c.name);
+  const p=await run('saveProfile',{contacts});
+  if(p){me=p;fillSet();banner('내 정보를 저장했습니다.')}
+});
+$('#pwf').addEventListener('submit',async e=>{
+  e.preventDefault();const t=e.target;
+  if(!/^\d{4}$/.test(t.pw.value)){banner('새 비밀번호는 숫자 4자리로 입력하세요.');return}
+  await noticeBox('비밀번호 수정으로 로그아웃합니다.');
+  const ok=await run('changePw',t.old.value,t.pw.value);
+  if(ok){t.reset();signOut();alertLogin('비밀번호를 바꿨습니다. 새 비밀번호로 로그인하세요.')}
+});
+async function loadAdmin(){
+  const d=await run('adminData');if(!d)return;
+  $('#ulist').innerHTML=d.users.map(u=>{
+    const self=u.id===me.id;
+    const role=self?`<span class="chip flag">관리자</span>`:`<select data-role="${E(u.id)}" data-name="${E(u.name)}" aria-label="${E(u.name)} 권한"><option value="user" ${u.role==='user'?'selected':''}>사용자</option><option value="admin" ${u.role==='admin'?'selected':''}>관리자</option></select>`;
+    return `<div class="urow"><span><b>${E(u.name)}</b> / <span class="pw">${u.pw?E(u.pw):'—'}</span></span><span class="r">${role}${self?'<span class="note">나</span>':`<button data-del="${E(u.id)}" data-name="${E(u.name)}">삭제</button>`}</span></div>`;
+  }).join('');
+}
+$('#uf').addEventListener('submit',async e=>{
+  e.preventDefault();const t=e.target;
+  const u=await run('createUser',{id:t.id.value,pw:t.pw.value,role:t.role.value});
+  if(u){t.reset();loadAdmin();banner(`계정 ${u.name}을(를) 만들었습니다. 아이디와 초기 비밀번호를 해당 사용자에게 전달하세요.`)}
+});
+$('#ulist').onchange=async e=>{
+  const s=e.target.closest('[data-role]');if(!s)return;
+  const to=s.value==='admin'?'관리자':'사용자';
+  if(!await confirmBox('권한 변경',`${s.dataset.name} 계정을 ${to} 권한으로 바꿀까요?`)){loadAdmin();return}
+  if(await run('setRole',s.dataset.role,s.value))banner(`${s.dataset.name} 계정을 ${to} 권한으로 바꿨습니다.`);
+  loadAdmin();
+};
+$('#ulist').onclick=async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!await confirmBox('계정 삭제',`${b.dataset.name} 계정을 삭제할까요? 이 계정으로는 더 이상 로그인할 수 없습니다. 이미 등록된 신청은 남습니다.`))return;
+  if(await run('deleteUser',b.dataset.del)){loadAdmin();banner('계정을 삭제했습니다.')}
+};
+
+/* ---------- 시작 ---------- */
+function start(){screen();show('tt');setDay(day);if(me.defaultPw)setTimeout(()=>banner('초기 비밀번호(1234)를 쓰고 있습니다. [설정 > 비밀번호 변경]에서 바로 바꿔주세요.'),400)}
+(async()=>{
+  $('#dLbl').textContent=lbl(day);
+  if(token){try{const r=await call('me');me=r.me;site=r.site;start();return}catch(_){}}
+  screen();
+  try{const s=await call('status');site=s.site;$('#setupHint').hidden=!s.setup;screen()}catch(e){alertLogin(e.message)}
+})();
+}
+</script>
+</body>
+</html>

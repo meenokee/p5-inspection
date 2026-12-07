@@ -1,0 +1,8 @@
+{
+  "name": "p5-inspection",
+  "private": true,
+  "type": "module",
+  "description": "삼성물산 P5 FAB1 자재 입고검사 (Cloudflare Workers)",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

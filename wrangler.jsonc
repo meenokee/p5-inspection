@@ -1,0 +1,11 @@
+{
+  // Cloudflare 대시보드의 Worker 이름과 같아야 합니다
+  "name": "p5-inspection",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+}
