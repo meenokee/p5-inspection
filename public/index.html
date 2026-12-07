@@ -36,7 +36,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dnav button{background:var(--ink2);color:#fff;border:0;width:clamp(34px,9vw,42px);min-height:clamp(34px,9vw,40px);padding:0;font-size:18px}
 .dnav .dp{min-height:clamp(34px,9vw,40px);font-size:clamp(14px,3.9vw,17px);padding:0 12px}
 .dp{position:relative;display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:2px solid var(--ink2);background:#fff;color:var(--ink2);padding:0 14px;font-weight:700;white-space:nowrap}
-.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0;min-height:0}
+.dp{cursor:pointer}
+.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0;min-height:0;z-index:1}
+.dp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .fdp{border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;min-height:46px;width:100%}
 .tabs{display:flex;gap:6px;margin:30px 0 16px;overflow-x:auto;padding-top:6px}
 .tabs button{flex:none;border-radius:999px;background:transparent}
@@ -108,7 +110,7 @@ input[readonly]{background:var(--bg);color:var(--mut)}.warn:empty{display:none}
 .ov[hidden]{display:none}
 .dlg{background:var(--card);border-radius:16px;padding:20px;width:min(420px,100%);display:grid;gap:12px}
 #login{max-width:420px;margin:40px auto}
-@media(max-width:600px){.tabs{gap:4px}.tabs button{flex:1 1 0;padding:0 2px;font-size:clamp(12.5px,3.6vw,14px);letter-spacing:-.02em;white-space:nowrap}.tabs.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.slot{grid-template-columns:1fr;gap:6px}.slot .tm{font-size:22px;padding:0}.slot .tm small{display:inline;margin-left:8px}.two{grid-template-columns:1fr}.crow{grid-template-columns:1fr 1fr 44px}}
+@media(max-width:600px){.tabs{gap:4px}.tabs button{flex:1 1 0;padding:0 2px;font-size:clamp(12.5px,3.6vw,14px);letter-spacing:-.02em;white-space:nowrap}.tabs.six{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.slot{grid-template-columns:1fr;gap:6px}.slot .tm{font-size:22px;padding:0}.slot .tm small{display:inline;margin-left:8px}.two{grid-template-columns:1fr}.crow{grid-template-columns:1fr 1fr 44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -142,6 +144,7 @@ input[readonly]{background:var(--bg);color:var(--mut)}.warn:empty{display:none}
     <button role="tab" data-t="tt" aria-selected="true">검사내역</button>
     <button role="tab" data-t="form" aria-selected="false">검사신청</button>
     <button role="tab" data-t="mine" aria-selected="false">내 신청</button>
+    <button role="tab" data-t="my" aria-selected="false" id="myTab" hidden>내 검사</button>
     <button role="tab" data-t="req" aria-selected="false" id="reqTab" hidden>수정/취소<span class="cnt" id="reqCnt" hidden></span></button>
     <button role="tab" data-t="acct" aria-selected="false" id="acctTab" hidden>계정 관리</button>
     <button role="tab" data-t="set" aria-selected="false">설정</button>
@@ -182,6 +185,14 @@ input[readonly]{background:var(--bg);color:var(--mut)}.warn:empty{display:none}
   <h2 style="font-size:24px;margin-bottom:12px">내 신청</h2>
   <div class="cards" id="mine"><p class="emptyMsg">불러오는 중…</p></div>
   <details id="pastBox" style="margin-top:18px" hidden><summary style="cursor:pointer;font-weight:500">지난 신청 <span id="pastN"></span></summary><div class="cards" id="past" style="margin-top:10px"></div></details>
+</section>
+
+<section id="v-my" hidden>
+  <h2 style="font-size:24px;margin-bottom:6px">내 검사</h2>
+  <p class="note" style="margin:0 0 12px">내가 검사담당자로 지정된 신청입니다.</p>
+  <div class="sum" id="mySum"></div>
+  <div class="cards" id="myList"><p class="emptyMsg">불러오는 중…</p></div>
+  <details id="myPastBox" style="margin-top:18px" hidden><summary style="cursor:pointer;font-weight:500">지난 검사 <span id="myPastN"></span></summary><div class="cards" id="myPast" style="margin-top:10px"></div></details>
 </section>
 
 <section id="v-req" hidden>
@@ -272,7 +283,7 @@ const today=()=>ymd(new Date());
 const TIMES=Array.from({length:48},(_,i)=>`${pad(i>>1)}:${i&1?'30':'00'}`);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-let noticeCount=0,notes=[],pendingCount=0,reqRows=[],admins=[],token=store.get('insp-token',''),me=null,site='',day=addDays(today(),1),rows=[],mineRows=[],editId=null,editRow=null,loaded=false,busy=false,showEmpty=false;
+let myRows=[],noticeCount=0,notes=[],pendingCount=0,reqRows=[],admins=[],token=store.get('insp-token',''),me=null,site='',day=addDays(today(),1),rows=[],mineRows=[],editId=null,editRow=null,loaded=false,busy=false,showEmpty=false;
 const isAdmin=()=>me?.role==='admin';
 
 async function call(fn,...args){
@@ -306,7 +317,7 @@ $('#authBtn').onclick=()=>{if(me){confirmBox('로그아웃','로그아웃할까�
 
 /* ---------- 탭 ---------- */
 let tab='tt';
-function show(t){if(t!==tab)banner('');tab=t;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of['tt','form','mine','req','set','acct'])$('#v-'+s).hidden=s!==t;if(t==='req')loadReq();if(t==='form'&&!editId)resetForm();if(t==='mine')loadMine();if(t==='set')fillSet();if(t==='acct')loadAdmin()}
+function show(t){if(t!==tab)banner('');tab=t;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of['tt','form','mine','my','req','set','acct'])$('#v-'+s).hidden=s!==t;if(t==='my')loadMy();if(t==='req')loadReq();if(t==='form'&&!editId)resetForm();if(t==='mine')loadMine();if(t==='set')fillSet();if(t==='acct')loadAdmin()}
 for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>show(b.dataset.t);
 
 /* ---------- 날짜 ---------- */
@@ -365,7 +376,7 @@ function card(r,showDate){
 function render(){
   screen();requestAnimationFrame(fitAlert);
   if(!me)return;
-  $('#acctTab').hidden=!isAdmin();$('#reqTab').hidden=false;$('.tabs').classList.toggle('six',isAdmin());if(!isAdmin()&&tab==='acct')show('tt');
+  $('#acctTab').hidden=!isAdmin();$('#myTab').hidden=!isAdmin();$('#reqTab').hidden=false;$('.tabs').classList.toggle('six',isAdmin());if(!isAdmin()&&(tab==='acct'||tab==='my'))show('tt');
   const cn=pendingCount+noticeCount;$('#reqCnt').hidden=!cn;$('#reqCnt').textContent=cn;
   if(!loaded){$('#sum').innerHTML='';$('#tt').innerHTML='<p class="emptyMsg">불러오는 중…</p>'}
   else{
@@ -393,10 +404,10 @@ function render(){
 const NOTICE='담당자와 협의 후 수정 및 취소 바랍니다.';
 function noticeBox(msg){return new Promise(res=>{$('#dT').textContent='안내';$('#dD').textContent=msg||NOTICE;$('#dNo').hidden=true;$('#ov').hidden=false;$('#dOk').focus();$('#dOk').onclick=()=>{$('#ov').hidden=true;$('#dNo').hidden=false;res(true)}})}
 function choiceBox(desc){return new Promise(res=>{$('#cD').textContent=desc;$('#ov2').hidden=false;const done=v=>{$('#ov2').hidden=true;res(v)};$('#cEdit').onclick=()=>done('edit');$('#cCancel').onclick=()=>done('cancel');$('#cClose').onclick=()=>done(null)})}
-function swap(x){rows=rows.map(y=>y.id===x.id?x:y);mineRows=mineRows.map(y=>y.id===x.id?x:y);render()}
+function swap(x){rows=rows.map(y=>y.id===x.id?x:y);mineRows=mineRows.map(y=>y.id===x.id?x:y);myRows=myRows.map(y=>y.id===x.id?x:y);render();if(tab==='my')renderMy()}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
-  const r=[...rows,...mineRows].find(x=>x.id===b.dataset.id);if(!r)return;
+  const r=[...rows,...mineRows,...myRows].find(x=>x.id===b.dataset.id);if(!r)return;
   if(b.dataset.a==='menu'){
     const c=await choiceBox(`${r.company} · ${lbl(r.date)} ${r.time}`);
     if(c==='edit')startEdit(r);
@@ -418,6 +429,22 @@ document.addEventListener('change',async e=>{
 });
 function fitAlert(){const el=$('#alert'),sp=el&&el.firstElementChild;if(!sp||el.offsetParent===null)return;let fs=15;el.style.fontSize=fs+'px';while(sp.scrollWidth>sp.clientWidth&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
 window.addEventListener('resize',fitAlert);document.fonts?.ready.then(fitAlert);
+
+/* ---------- 내 검사 (관리자) ---------- */
+async function loadMy(){if(!isAdmin())return;try{myRows=await call('myAssigned');renderMy()}catch(e){banner(e.message)}}
+function renderMy(){
+  const t=today(),key=r=>r.date+r.time;
+  const up=myRows.filter(r=>r.date>=t).sort((a,b)=>key(a).localeCompare(key(b)));
+  const past=myRows.filter(r=>r.date<t).sort((a,b)=>key(b).localeCompare(key(a)));
+  const live=up.filter(r=>r.status!=='취소'),td=live.filter(r=>r.date===t).length;
+  $('#mySum').innerHTML=`<strong style="font-size:17px">예정 ${live.length}건</strong>${td?`<span class="chip flag">오늘 ${td}건</span>`:''}<span class="sb"><button id="myRefresh">새로고침</button></span>`;
+  $('#myRefresh').onclick=()=>{banner('');loadMy()};
+  let last='',html='';
+  for(const r of up){if(r.date!==last){last=r.date;html+=`<h3 style="font-size:16px;margin:10px 0 2px">${E(lbl(r.date))}${r.date===t?' · 오늘':''}</h3>`}html+=card(r,true)}
+  $('#myList').innerHTML=html||'<p class="emptyMsg">예정된 담당 검사가 없습니다.</p>';
+  $('#myPastBox').hidden=!past.length;$('#myPastN').textContent=past.length+'건';
+  $('#myPast').innerHTML=past.map(r=>card(r,true)).join('');
+}
 
 /* ---------- 수정/취소 승인 (관리자) ---------- */
 async function loadReq(){
@@ -471,6 +498,12 @@ $('#reqList').onclick=async e=>{
   if(x){swap(x);load()}
   loadReq();
 };
+
+// 날짜 칸 어디를 눌러도 달력이 열리도록
+for(const box of document.querySelectorAll('.dp')){
+  const inp=box.querySelector('input[type=date]');
+  box.addEventListener('click',()=>{try{inp.showPicker()}catch(_){}});
+}
 
 /* ---------- 신청 양식 ---------- */
 const f=$('#f');
