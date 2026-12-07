@@ -333,8 +333,8 @@ async function load(){
   catch(e){loaded=true;render();banner('불러오지 못했습니다: '+e.message)}
 }
 async function loadMine(){try{mineRows=await call('getMine');render()}catch(e){banner('내 신청을 불러오지 못했습니다: '+e.message)}}
-// 15분 동안 화면 조작이 없으면 자동 새로고침을 멈추고, 화면을 누르면 바로 새로고침하며 다시 시작합니다
-const IDLE_MS=15*60000;let lastActive=Date.now(),idle=false;
+// 10분 동안 화면 조작이 없으면 자동 새로고침(2분 간격)을 멈추고, 화면을 누르면 바로 새로고침하며 다시 시작합니다
+const IDLE_MS=10*60000;let lastActive=Date.now(),idle=false;
 function setIdle(v){idle=v;$('#idleNote').hidden=!v}
 function wake(){lastActive=Date.now();if(idle){setIdle(false);if(me){load();if(tab==='mine')loadMine();if(tab==='req')loadReq()}}}
 for(const ev of['pointerdown','keydown','touchstart'])document.addEventListener(ev,wake,{passive:true,capture:true});
@@ -342,7 +342,7 @@ setInterval(()=>{
   if(!me||document.visibilityState!=='visible')return;
   if(Date.now()-lastActive>=IDLE_MS){if(!idle)setIdle(true);return}
   if(!busy&&$('#ov').hidden){load();if(tab==='mine')loadMine()}
-},60000);
+},120000);
 document.addEventListener('visibilitychange',()=>{if(me&&document.visibilityState==='visible'&&!idle)load()});
 
 /* ---------- 카드 ---------- */
